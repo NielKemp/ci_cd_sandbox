@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+# Company prefix avoids "dependency confusion": a public package with the same
+# name can't be swapped in for yours. Replace "acme" with your company prefix.
+name = "acme-tinycalc"
+dynamic = ["version"]  # read from src/tinycalc/__init__.py (single source of truth)
+description = "Internal: a tiny calculator package for exercising CI/CD pipelines."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "LicenseRef-Proprietary"
+authors = [{ name = "Your Team" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  # Safety net: public PyPI rejects any upload carrying this classifier.
+  "Private :: Do Not Upload",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.4", "build>=1.0"]
+
+[project.scripts]
+tinycalc = "tinycalc.cli:main"
+
+[tool.hatch.version]
+path = "src/tinycalc/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tinycalc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=tinycalc --cov-report=term-missing --cov-fail-under=90"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
