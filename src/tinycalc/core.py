@@ -1,8 +1,8 @@
 """Core arithmetic functions."""
 
 from __future__ import annotations
-import numbers
 
+import numbers
 from collections.abc import Iterable
 
 

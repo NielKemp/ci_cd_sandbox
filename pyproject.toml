@@ -9,7 +9,7 @@ name = "acme-tinycalc"
 dynamic = ["version"]  # read from src/tinycalc/__init__.py (single source of truth)
 description = "Internal: a tiny calculator package for exercising CI/CD pipelines."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "LicenseRef-Proprietary"
 authors = [{ name = "Your Team" }]
 classifiers = [
@@ -36,7 +36,7 @@ addopts = "-q --cov=tinycalc --cov-report=term-missing --cov-fail-under=90"
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
