@@ -6,9 +6,10 @@ import numbers
 from collections.abc import Iterable
 
 
-def _check_number(value: object, name:str) -> None:
+def _check_number(value: object, name: str) -> None:
     if isinstance(value, bool) or not isinstance(value, numbers.Real):
         raise TypeError(f"{name} must be a number, got {type(value).__name__} : {value!r}")
+
 
 def add(a: float, b: float) -> float:
     _check_number(a, "a")

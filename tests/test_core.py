@@ -19,8 +19,6 @@ def test_divide():
     assert divide(9, 3) == 3
 
 
-
-
 def test_divide_by_zero():
     with pytest.raises(ZeroDivisionError):
         divide(1, 0)
@@ -30,11 +28,12 @@ def test_divide_by_zero():
 def test_mean(values, expected):
     assert mean(values) == expected
 
-@pytest.mark.parametrize("bad", ["2", None, [1], True])    
+
+@pytest.mark.parametrize("bad", ["2", None, [1], True])
 def test_add_rejects_non_numbers(bad):
-    with pytest.raises(TypeError, match = "Must be a number"):
+    with pytest.raises(TypeError, match="must be a number"):
         add(bad, 3)
-    with pytest.raises(TypeError, match = "Must be a number"):
+    with pytest.raises(TypeError, match="must be a number"):
         add(3, bad)
 
 
