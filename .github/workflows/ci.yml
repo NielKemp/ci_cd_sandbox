@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Work out the image name
         # ghcr.io needs lower case; ${VAR,,} lower-cases it in bash
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tinycalc" >> "$GITHUB_ENV"
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tinycalc-app" >> "$GITHUB_ENV"
       - name: Build the image
         # The source label links the image to this repo on GitHub
         run: |
