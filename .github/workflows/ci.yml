@@ -31,3 +31,43 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
       - run: pytest
+
+  docker:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work out the image name
+        # ghcr.io needs lower case; ${VAR,,} lower-cases it in bash
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tinycalc" >> "$GITHUB_ENV"
+      - name: Build the image
+        # The source label links the image to this repo on GitHub
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            -t "$IMAGE:ci" .
+      - name: Smoke test the image
+        run: |
+          docker run --rm "$IMAGE:ci" --version
+          RESULT=$(docker run --rm "$IMAGE:ci" add 2 3)
+          echo "add 2 3 -> $RESULT"
+          test "$RESULT" = "5.0"
+      - name: Check the tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VERSION=$(docker run --rm "$IMAGE:ci" --version | awk '{print $2}')
+          echo "Package version: $VERSION, tag: $GITHUB_REF_NAME"
+          test "v$VERSION" = "$GITHUB_REF_NAME"
+      - name: Log in to ghcr.io
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Push the image
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          docker tag "$IMAGE:ci" "$IMAGE:$GITHUB_REF_NAME"
+          docker tag "$IMAGE:ci" "$IMAGE:latest"
+          docker push "$IMAGE:$GITHUB_REF_NAME"
+          docker push "$IMAGE:latest"
