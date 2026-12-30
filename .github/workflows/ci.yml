@@ -5,8 +5,11 @@ on:
     branches: [master]
     tags: ["v*"]
   pull_request:
+    branches: [master]
+  workflow_dispatch:
 
 jobs:
+#checks linting of jobs/code
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -19,6 +22,7 @@ jobs:
       - run: ruff format --check .
 
   test:
+  #runs all unit tests set up in pytest
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -71,3 +75,15 @@ jobs:
           docker tag "$IMAGE:ci" "$IMAGE:latest"
           docker push "$IMAGE:$GITHUB_REF_NAME"
           docker push "$IMAGE:latest"
+          
+  ci-passed:
+    if: always()
+    needs: [lint, test, docker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any required job failed or was skipped
+        run: |
+          echo "Results: ${{ join(needs.*.result, ', ') }}"
+          for r in ${{ join(needs.*.result, ' ') }}; do
+            if [ "$r" != "success" ]; then echo "A required job ended with: $r"; exit 1; fi
+          done
