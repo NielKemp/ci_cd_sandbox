@@ -44,6 +44,8 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Work out the image name
         # ghcr.io needs lower case; ${VAR,,} lower-cases it in bash
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tinycalc-app" >> "$GITHUB_ENV"
